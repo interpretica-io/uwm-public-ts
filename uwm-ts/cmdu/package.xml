@@ -1,0 +1,103 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>CMDUs of an onboarded agent</description>
+    <!-- @page uwm-cmdu CMDUs of an onboarded agent
+          @objective Channel Preference and Operating Channel Reports with
+          counts past the parser's arrays, entries past their TLV, short
+          TLVs and no End of Message, from an agent the controller has
+          onboarded, and its Topology Response to the Topology Query of
+          the controller, its Topology Notifications and its AP
+          Capability Report.
+          @par Requirements: REQ-CMDU-1, REQ-CMDU-2, REQ-CMDU-3, REQ-CMDU-4,
+          REQ-CMDU-5, REQ-CMDU-6, REQ-AV-1, REQ-AV-2
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="channel_reports">
+            <script name="channel_reports">
+                <objective>Send one Channel Preference or Operating Channel Report and check that the controller survives it. @par Requirements: REQ-CMDU-1, REQ-CMDU-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="rcase">
+                <value>chpref_ops65</value>
+                <value>chpref_ch65</value>
+                <value>chpref_entry_over</value>
+                <value>chpref_short</value>
+                <value>opch_valid</value>
+                <value>opch_num255</value>
+                <value>opch_num0</value>
+                <value>opch_short</value>
+                <value>opch_other_ruid</value>
+            </arg>
+        </run>
+        <run name="topology">
+            <script name="topology">
+                <objective>Answer the Topology Query of the controller with one Topology Response and check what the controller does with it. @par Requirements: REQ-CMDU-3, REQ-CMDU-4, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="tcase">
+                <value>valid</value>
+                <value>no_profile</value>
+                <value>no_op_bss</value>
+                <value>short_devinfo</value>
+                <value>ssid_other</value>
+                <value>radios255</value>
+                <value>bss255</value>
+            </arg>
+            <arg name="ctrl">
+                <value>vuln</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+                <value>plain</value>
+            </arg>
+        </run>
+        <run name="topo_notif">
+            <script name="topo_notif">
+                <objective>Send one Topology Notification from a synchronized agent and check what the controller does with it. @par Requirements: REQ-CMDU-6, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="ncase">
+                <value>assoc</value>
+                <value>change</value>
+                <value>no_al_mac</value>
+                <value>assoc_short</value>
+                <value>tlv_past_end</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+                <value>plain</value>
+            </arg>
+        </run>
+        <run name="ap_cap_report">
+            <script name="ap_cap_report">
+                <objective>Send one AP Capability Report with Wi-Fi 6 roles or channels past the arrays of the parsers, and check that the controller survives it. @par Requirements: REQ-CMDU-5, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="acase">
+                <value>valid</value>
+                <value>wifi6_roles3</value>
+                <value>wifi6_roles255</value>
+                <value>basic_ch255</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+                <value>plain</value>
+            </arg>
+        </run>
+        <run name="client_cap">
+            <script name="client_cap">
+                <objective>Send one Client Capability Report with a frame body at and past EM_MAX_FRAME_BODY_LEN, a failed result, or a TLV missing or too short, and check what reaches the data model. @par Requirements: REQ-CMDU-7, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="ccase">
+                <value>valid</value>
+                <value>result_fail</value>
+                <value>body_max</value>
+                <value>body_over</value>
+                <value>cap_empty</value>
+                <value>info_short</value>
+                <value>no_cap</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+                <value>plain</value>
+            </arg>
+        </run>
+    </session>
+</package>

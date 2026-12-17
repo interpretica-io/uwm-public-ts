@@ -1,0 +1,91 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>WSC M1 from a host on the LAN</description>
+    <!-- @page uwm-wsc WSC M1 from a host on the LAN
+          @objective An M1 reaches handle_wsc_m1() from any host on the
+          1905 segment with no authentication. The tests send M1s whose
+          attributes or BSS count break the assumptions of its parser,
+          on the upstream controller (the known-bad control) and the fixed
+          one, each plain and with ASan.
+          @par Requirements: REQ-WSC-1, REQ-WSC-2, REQ-WSC-3, REQ-WSC-4,
+          REQ-WSC-5, REQ-AV-1, REQ-AV-2; findings F-2, F-3, F-4, F-5
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="m1_attr_walk">
+            <script name="m1_attr_walk">
+                <objective>Send an M1 whose last attribute fits, runs 1 or 0xFFF0 bytes past the WSC TLV, or has half a header. @par Requirements: REQ-WSC-1, REQ-WSC-4, REQ-AV-1, REQ-AV-2; F-2 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+                <value>asan</value>
+            </arg>
+            <arg name="mcase">
+                <value>fit</value>
+                <value>over1</value>
+                <value>overmax</value>
+                <value>short_hdr</value>
+            </arg>
+        </run>
+        <run name="m1_num_bss">
+            <script name="m1_num_bss">
+                <objective>Send an M1 whose radio has 1, 24, 25 or 255 BSSs. @par Requirements: REQ-WSC-2, REQ-WSC-4, REQ-AV-1, REQ-AV-2; F-3 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+                <value>asan</value>
+            </arg>
+            <arg name="num_bss">
+                <value>1</value>
+                <value>24</value>
+                <value>25</value>
+                <value>255</value>
+            </arg>
+        </run>
+        <run name="m1_attr_len">
+            <script name="m1_attr_len">
+                <objective>Send an M1 with a MAC Address of 5 bytes, Authentication Type Flags of 1 byte or RF Bands of 0 bytes. @par Requirements: REQ-WSC-3, REQ-AV-1; F-4 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+            </arg>
+            <arg name="mcase">
+                <value>mac_len5</value>
+                <value>auth_len1</value>
+                <value>rfb_len0</value>
+            </arg>
+        </run>
+        <run name="m1_op_classes">
+            <script name="m1_op_classes">
+                <objective>Send an M1 whose radio has 64, 65 or 255 channels in an op class, 65 op classes, or more op classes than its TLV holds. @par Requirements: REQ-WSC-5, REQ-WSC-4, REQ-AV-1, REQ-AV-2; F-5 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+                <value>asan</value>
+            </arg>
+            <arg name="ops">
+                <value>ch64</value>
+                <value>ch65</value>
+                <value>ch255</value>
+                <value>ops65</value>
+                <value>ops_over</value>
+            </arg>
+        </run>
+    </session>
+</package>

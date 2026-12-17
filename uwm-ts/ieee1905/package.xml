@@ -1,0 +1,34 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>ieee1905: broken 1905 frames from a host on the segment</description>
+    <!-- @page uwm-ieee1905 ieee1905: broken 1905 frames
+          @objective Broken CMDU headers, TLVs and fragment chains sent to
+          the AL interface. ieee1905-rs and the controller behind it must
+          stay up, and the peer must still onboard afterwards.
+          @par Requirements: REQ-1905-1, REQ-1905-2, REQ-AV-1, REQ-AV-2
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="malformed">
+            <script name="malformed">
+                <objective>Send one broken 1905 frame or fragment chain and check that the daemon, the controller and the peer's onboarding survive it. @par Requirements: REQ-1905-1, REQ-1905-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="bcase">
+                <value>trunc_hdr</value>
+                <value>tlv_past_end</value>
+                <value>tlv_hdr_cut</value>
+                <value>no_eom</value>
+                <value>version</value>
+                <value>unknown_type</value>
+                <value>frag_gap</value>
+                <value>frag_dup</value>
+                <value>frag_no_last</value>
+                <value>frag_last_first</value>
+            </arg>
+            <arg name="daemon">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+        </run>
+    </session>
+</package>

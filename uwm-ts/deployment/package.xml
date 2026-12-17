@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>The DUT as RDK-B runs it</description>
+    <!-- @page uwm-deployment The DUT as RDK-B runs it
+          @objective The build set of the run, the DUT container with
+          ieee1905 and the controller started in the order of the RDK-B
+          units, and onboarding of a new agent as the typical use.
+          @par Requirements: REQ-DEP-1, REQ-DEP-2, REQ-WSC-4
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="install_manifest">
+            <script name="install_manifest">
+                <objective>Check every entry of the build set with tapi_fs, and a control entry that must be missing. @par Requirements: REQ-DEP-2 @md</objective>
+            </script>
+        </run>
+        <run name="dut_up">
+            <script name="dut_up">
+                <objective>Start ieee1905 and the controller in a fresh container and check the AL SAP registration. @par Requirements: REQ-DEP-1 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+                <value>asan</value>
+            </arg>
+            <arg name="daemon">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+        </run>
+        <run name="smoke">
+            <script name="smoke">
+                <objective>Onboard a new peer with a valid M1 and check that an M2 is built. @par Requirements: REQ-WSC-4, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>plain</value>
+            </arg>
+            <arg name="daemon">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+        </run>
+    </session>
+</package>

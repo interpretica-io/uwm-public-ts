@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Seeded mutation of the CMDUs of an agent</description>
+    <!-- @page uwm-fuzz Seeded mutation of the CMDUs of an agent
+          @objective Random but repeatable changes in the TLVs of the
+          CMDUs an onboarded agent sends, against the fixed controller
+          with AddressSanitizer: what the hand-written cases of the other
+          groups do not think of.
+          @par Requirements: REQ-FUZZ-1, REQ-AV-1, REQ-AV-2
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="cmdu_mutate">
+            <script name="cmdu_mutate">
+                <objective>Send seeded mutants of one valid CMDU in batches and check that the controller survives them. @par Requirements: REQ-FUZZ-1, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="target">
+                <value>search</value>
+                <value>m1</value>
+                <value>topo_resp</value>
+                <value>ap_cap</value>
+                <value>opch</value>
+            </arg>
+            <arg name="ctrl">
+                <value>fixed</value>
+            </arg>
+            <arg name="seed">
+                <value>1</value>
+                <value>2</value>
+                <value>3</value>
+            </arg>
+            <arg name="count">
+                <value>300</value>
+            </arg>
+        </run>
+    </session>
+</package>

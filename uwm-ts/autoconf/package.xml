@@ -1,0 +1,92 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Onboarding: Search and M1 in and out of order</description>
+    <!-- @page uwm-autoconf Onboarding: Search and M1 in and out of order
+          @objective The onboarding of an agent as the controller sees it:
+          which Searches make a data model, the same peer searching again,
+          M1s out of order or for another peer's radio, many peers, and
+          more radios than the data model holds. Each case checks the
+          state the controller is left in and that it still onboards a
+          new peer.
+          @par Requirements: REQ-AC-1, REQ-AC-2, REQ-AC-3, REQ-AC-4,
+          REQ-AC-5, REQ-AC-6, REQ-AV-1, REQ-AV-2
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="search_fields">
+            <script name="search_fields">
+                <objective>Send a Search with or without each of its fields and check which make a data model. @par Requirements: REQ-AC-1, REQ-AC-2, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="scase">
+                <value>valid</value>
+                <value>band5</value>
+                <value>band6</value>
+                <value>no_services</value>
+                <value>no_profile</value>
+                <value>band_bad</value>
+                <value>no_band</value>
+                <value>no_al_mac</value>
+            </arg>
+        </run>
+        <run name="search_repeat">
+            <script name="search_repeat">
+                <objective>Send several Searches from one peer and check that one data model serves them. @par Requirements: REQ-AC-3 @md</objective>
+            </script>
+            <arg name="count">
+                <value>2</value>
+                <value>5</value>
+            </arg>
+        </run>
+        <run name="m1_order">
+            <script name="m1_order">
+                <objective>Send an M1 with no Search, an M1 twice, and an M1 for another peer's radio. @par Requirements: REQ-AC-4, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="mcase">
+                <value>no_search</value>
+                <value>twice</value>
+                <value>other_src</value>
+            </arg>
+        </run>
+        <run name="many_peers">
+            <script name="many_peers">
+                <objective>Onboard many peers one after another. @par Requirements: REQ-AC-5, REQ-AV-2 @md</objective>
+            </script>
+            <arg name="peers">
+                <value>8</value>
+                <value>16</value>
+                <value>17</value>
+                <value>24</value>
+            </arg>
+        </run>
+        <run name="radios">
+            <script name="radios">
+                <objective>Send M1s for 3 and 4 radios of one peer. @par Requirements: REQ-AC-6 @md</objective>
+            </script>
+            <arg name="radios">
+                <value>3</value>
+                <value>4</value>
+            </arg>
+        </run>
+        <run name="node_race">
+            <script name="node_race">
+                <objective>Onboard many radios that never answer the Topology Query while new radios keep coming, and check that the controller survives the walks of its node map. @par Requirements: REQ-AC-7, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="peers">
+                <value>24</value>
+            </arg>
+            <arg name="radios">
+                <value>3</value>
+            </arg>
+            <arg name="attempt">
+                <value>1</value>
+                <value>2</value>
+                <value>3</value>
+                <value>4</value>
+            </arg>
+        </run>
+    </session>
+</package>

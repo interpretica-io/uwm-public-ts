@@ -1,0 +1,60 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>rdkcentral/unified-wifi-mesh controller: WSC M1 and AL SAP robustness tests</description>
+    <!-- @page uwm-ts unified-wifi-mesh Test Suite
+          @objective Robustness and security suite for the EasyMesh
+          controller of RDK-B (rdkcentral/unified-wifi-mesh) with
+          ieee1905 (rdkcentral/ieee1905-rs) in front of it, as RDK-B runs
+          them. The DUT runs in a container; the attacker sends 1905 frames
+          from another host position on the same LAN bridge. The upstream
+          builds are the known-bad control, the fixed builds run next to
+          them.
+          @par Test Groups:
+          - @ref uwm-host-baseline - posture of the agent
+          - @ref uwm-deployment - the DUT as RDK-B runs it
+          - @ref uwm-autoconf - onboarding in and out of order
+          - @ref uwm-wsc - WSC M1 from a host on the LAN
+          - @ref uwm-cmdu - CMDUs of an onboarded agent: topology, AP
+            capabilities, channel reports
+          - @ref uwm-ieee1905 - broken 1905 frames
+          - @ref uwm-sap - AL SAP between ieee1905 and the controller
+          - @ref uwm-fuzz - seeded mutation of the CMDUs of an agent
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Check the agent topology and Docker, make the DUT network. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Remove the DUT network. @md</objective>
+            </script>
+        </epilogue>
+        <run>
+            <package name="host-baseline" />
+        </run>
+        <run>
+            <package name="deployment" />
+        </run>
+        <run>
+            <package name="autoconf" />
+        </run>
+        <run>
+            <package name="wsc" />
+        </run>
+        <run>
+            <package name="cmdu" />
+        </run>
+        <run>
+            <package name="sap" />
+        </run>
+        <run>
+            <package name="ieee1905" />
+        </run>
+        <run>
+            <package name="fuzz" />
+        </run>
+    </session>
+</package>

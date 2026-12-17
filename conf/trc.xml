@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<trc_db>
+  <test name="uwm-ts" type="package">
+    <objective>rdkcentral/unified-wifi-mesh controller and ieee1905-rs: onboarding, WSC M1, AL SAP and 1905 frame tests</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Check the agent topology and Docker, make the DUT network</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+      <test name="epilogue" type="script">
+        <objective>Remove the DUT network</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+      <test name="host-baseline" type="package">
+        <objective>host-baseline</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="accounts" type="script">
+            <objective>Audit /etc/passwd and /etc/shadow with tapi_fs_accounts_audit()</objective>
+            <notes />
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="account_integrity" type="script">
+            <objective>Cross-check the accounts and the owners of the files under the roots</objective>
+            <notes />
+            <iter result="FAILED"><arg name="roots_param">/etc,/usr/bin,/usr/sbin</arg><notes /><results><result value="FAILED"><verdict>fs.owner: /usr/bin</verdict></result></results></iter>
+          </test>
+          <test name="fs_perm" type="script">
+            <objective>Check the permissions of a tree with tapi_fs_perm_check()</objective>
+            <notes />
+            <iter result="FAILED"><arg name="roots_param">/etc,/usr/bin,/usr/sbin</arg><notes /><results><result value="FAILED"><verdict>fs.owner: /usr/bin; fs.setgid: /usr/sbin; fs.setuid: /usr/bin; fs.setuid: /usr/sbin</verdict></result></results></iter>
+          </test>
+          <test name="proc_owners" type="script">
+            <objective>Read the UIDs of every process with the uwm_proc_owners RPC</objective>
+            <notes />
+            <iter result="PASSED"><arg name="allow">sudo,su,pkexec,unix_chkpwd,polkit-agent-he,fusermount3,newgrp</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="deployment" type="package">
+        <objective>deployment</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="install_manifest" type="script">
+            <objective>Check every entry of the build set with tapi_fs, and a control entry that must be missing</objective>
+            <notes />
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dut_up" type="script">
+            <objective>Start ieee1905 and the controller in a fresh container and check the AL SAP registration</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="daemon">fixed</arg><notes /></iter>
+          </test>
+          <test name="smoke" type="script">
+            <objective>Onboard a new peer with a valid M1 and check that an M2 is built</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="daemon">fixed</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="autoconf" type="package">
+        <objective>autoconf</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="search_fields" type="script">
+            <objective>Send a Search with or without each of its fields and check which make a data model</objective>
+            <notes />
+            <iter result="PASSED"><arg name="scase">valid</arg><notes /></iter>
+            <iter result="PASSED"><arg name="scase">band5</arg><notes /></iter>
+            <iter result="PASSED"><arg name="scase">band6</arg><notes /></iter>
+            <iter result="PASSED"><arg name="scase">no_services</arg><notes /></iter>
+            <iter result="PASSED"><arg name="scase">no_profile</arg><notes /></iter>
+            <iter result="FAILED"><arg name="scase">band_bad</arg><notes /><results><result value="FAILED"><verdict>the controller made a data model for a Search without an AL MAC or a valid band</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="scase">no_band</arg><notes /></iter>
+            <iter result="PASSED"><arg name="scase">no_al_mac</arg><notes /></iter>
+          </test>
+          <test name="search_repeat" type="script">
+            <objective>Send several Searches from one peer and check that one data model serves them</objective>
+            <notes />
+            <iter result="PASSED"><arg name="count">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="count">5</arg><notes /></iter>
+          </test>
+          <test name="m1_order" type="script">
+            <objective>Send an M1 with no Search, an M1 twice, and an M1 for another peer's radio</objective>
+            <notes />
+            <iter result="PASSED"><arg name="mcase">no_search</arg><notes /></iter>
+            <iter result="PASSED"><arg name="mcase">twice</arg><notes /></iter>
+            <iter result="FAILED"><arg name="mcase">other_src</arg><notes /><results><result value="FAILED"><verdict>the controller built an M2 for the radio of another peer</verdict></result></results></iter>
+          </test>
+          <test name="many_peers" type="script">
+            <objective>Onboard many peers one after another</objective>
+            <notes />
+            <iter result="PASSED"><arg name="peers">8</arg><notes /><results><result value="PASSED" /><result value="FAILED"><verdict>AddressSanitizer SEGV while onboarding many peers</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="peers">16</arg><notes /><results><result value="PASSED" /><result value="FAILED"><verdict>AddressSanitizer SEGV while onboarding many peers</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="peers">17</arg><notes /><results><result value="PASSED" /><result value="FAILED"><verdict>AddressSanitizer SEGV while onboarding many peers</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="peers">24</arg><notes /><results><result value="PASSED" /><result value="FAILED"><verdict>AddressSanitizer SEGV while onboarding many peers</verdict></result></results></iter>
+          </test>
+          <test name="radios" type="script">
+            <objective>Send M1s for 3 and 4 radios of one peer</objective>
+            <notes />
+            <iter result="PASSED"><arg name="radios">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="radios">4</arg><notes /></iter>
+          </test>
+          <test name="node_race" type="script">
+            <objective>Onboard many radios that never answer the Topology Query while new radios keep coming, and check that the controller survives the walks of its node map</objective>
+            <notes />
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">1</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer SEGV in hash_map_get_next while radios wait for topology</verdict></result><result value="FAILED"><verdict>AddressSanitizer SEGV in em_configuration_t::process_ctrl_state while radios wait for topology</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">2</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer SEGV in hash_map_get_next while radios wait for topology</verdict></result><result value="FAILED"><verdict>AddressSanitizer SEGV in em_configuration_t::process_ctrl_state while radios wait for topology</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">3</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer SEGV in hash_map_get_next while radios wait for topology</verdict></result><result value="FAILED"><verdict>AddressSanitizer SEGV in em_configuration_t::process_ctrl_state while radios wait for topology</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">4</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer SEGV in hash_map_get_next while radios wait for topology</verdict></result><result value="FAILED"><verdict>AddressSanitizer SEGV in em_configuration_t::process_ctrl_state while radios wait for topology</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">2</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">3</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="peers">24</arg><arg name="radios">3</arg><arg name="attempt">4</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="wsc" type="package">
+        <objective>wsc</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="m1_attr_walk" type="script">
+            <objective>Send an M1 whose last attribute fits, runs 1 or 0xFFF0 bytes past the WSC TLV, or has half a header</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="mcase">fit</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="mcase">over1</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 139 on an M1 attribute that runs past the WSC TLV</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="mcase">overmax</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 139 on an M1 attribute that runs past the WSC TLV</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="mcase">short_hdr</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 139 on an M1 attribute that runs past the WSC TLV</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">fit</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">over1</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in handle_wsc_m1 on an M1 attribute that runs past the WSC TLV</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">overmax</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer SEGV in handle_wsc_m1 on an M1 attribute that runs past the WSC TLV</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">short_hdr</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in handle_wsc_m1 on an M1 attribute that runs past the WSC TLV</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="mcase">fit</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="mcase">over1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="mcase">overmax</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="mcase">short_hdr</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">fit</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">over1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">overmax</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">short_hdr</arg><notes /></iter>
+          </test>
+          <test name="m1_num_bss" type="script">
+            <objective>Send an M1 whose radio has 1, 24, 25 or 255 BSSs</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="num_bss">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="num_bss">24</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="num_bss">25</arg><notes /><results><result value="FAILED"><verdict>the AKM loop wrote BSS entries past EM_MAX_BSSS</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="num_bss">255</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 139 on a radio with more BSSs than the data model holds</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="num_bss">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="num_bss">24</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="num_bss">25</arg><notes /><results><result value="FAILED"><verdict>the AKM loop wrote BSS entries past EM_MAX_BSSS</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="num_bss">255</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in get_bss_info on a radio with more BSSs than the data model holds</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="num_bss">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="num_bss">24</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="num_bss">25</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="num_bss">255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="num_bss">1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="num_bss">24</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="num_bss">25</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="num_bss">255</arg><notes /></iter>
+          </test>
+          <test name="m1_attr_len" type="script">
+            <objective>Send an M1 with a MAC Address of 5 bytes, Authentication Type Flags of 1 byte or RF Bands of 0 bytes</objective>
+            <notes />
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">mac_len5</arg><notes /><results><result value="FAILED"><verdict>the controller accepted an M1 with a fixed-size WSC attribute of another length</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">auth_len1</arg><notes /><results><result value="FAILED"><verdict>the controller accepted an M1 with a fixed-size WSC attribute of another length</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="mcase">rfb_len0</arg><notes /><results><result value="FAILED"><verdict>the controller accepted an M1 with a fixed-size WSC attribute of another length</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">mac_len5</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">auth_len1</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="mcase">rfb_len0</arg><notes /></iter>
+          </test>
+          <test name="m1_op_classes" type="script">
+            <objective>Send an M1 whose radio has 64, 65 or 255 channels in an op class, 65 op classes, or more op classes than its TLV holds</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="ops">ch64</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="ops">ch65</arg><notes /><results><result value="FAILED"><verdict>the controller accepted an M1 whose op class list does not fit the parser</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="ops">ch255</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 134 on an op class list longer than the parser holds</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="ops">ops65</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">plain</arg><arg name="ops">ops_over</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 134 on an op class list longer than the parser holds</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="ops">ch64</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="ops">ch65</arg><notes /><results><result value="FAILED"><verdict>the controller accepted an M1 whose op class list does not fit the parser</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="ops">ch255</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer stack-buffer-overflow in handle_ap_radio_basic_cap on an op class list longer than the parser holds</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="ops">ops65</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="san">asan</arg><arg name="ops">ops_over</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer stack-buffer-overflow in handle_ap_radio_basic_cap on an op class list longer than the parser holds</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="ops">ch64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="ops">ch65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="ops">ch255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="ops">ops65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">plain</arg><arg name="ops">ops_over</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="ops">ch64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="ops">ch65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="ops">ch255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="ops">ops65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="san">asan</arg><arg name="ops">ops_over</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="cmdu" type="package">
+        <objective>cmdu</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="channel_reports" type="script">
+            <objective>Send one Channel Preference or Operating Channel Report and check that the controller survives it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="rcase">chpref_ops65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">chpref_ch65</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">chpref_entry_over</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">chpref_short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">opch_valid</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">opch_num255</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">opch_num0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">opch_short</arg><notes /></iter>
+            <iter result="PASSED"><arg name="rcase">opch_other_ruid</arg><notes /></iter>
+          </test>
+          <test name="topology" type="script">
+            <objective>Answer the Topology Query of the controller with one Topology Response and check what the controller does with it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="tcase">valid</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">valid</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">no_profile</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">no_profile</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">no_op_bss</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">no_op_bss</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">short_devinfo</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">short_devinfo</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">ssid_other</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="tcase">ssid_other</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="FAILED"><arg name="tcase">radios255</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in handle_ap_operational_bss on a Topology Response</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="tcase">radios255</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="FAILED"><arg name="tcase">bss255</arg><arg name="ctrl">vuln</arg><arg name="san">asan</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in handle_ap_operational_bss on a Topology Response</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="tcase">bss255</arg><arg name="ctrl">vuln</arg><arg name="san">plain</arg><notes /><results><result value="FAILED"><verdict>the controller ended with status 139 on a Topology Response</verdict></result></results></iter>
+          </test>
+          <test name="topo_notif" type="script">
+            <objective>Send one Topology Notification from a synchronized agent and check what the controller does with it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ncase">assoc</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">assoc</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">change</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">change</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">no_al_mac</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">no_al_mac</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ncase">assoc_short</arg><arg name="san">asan</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in em_msg_t::get_bss_id on a Topology Notification</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ncase">assoc_short</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">tlv_past_end</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ncase">tlv_past_end</arg><arg name="san">plain</arg><notes /></iter>
+          </test>
+          <test name="ap_cap_report" type="script">
+            <objective>Send one AP Capability Report with Wi-Fi 6 roles or channels past the arrays of the parsers, and check that the controller survives it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="acase">valid</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="acase">valid</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="FAILED"><arg name="acase">wifi6_roles3</arg><arg name="san">asan</arg><notes /><results><result value="FAILED"><verdict>handle_wifi6_cap_tlv stored 3 Wi-Fi 6 roles in roles[MAP_AP_ROLE_MAX] of 2</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="acase">wifi6_roles3</arg><arg name="san">plain</arg><notes /><results><result value="FAILED"><verdict>handle_wifi6_cap_tlv stored 3 Wi-Fi 6 roles in roles[MAP_AP_ROLE_MAX] of 2</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="acase">wifi6_roles255</arg><arg name="san">asan</arg><notes /><results><result value="FAILED"><verdict>handle_wifi6_cap_tlv stored 255 Wi-Fi 6 roles in roles[MAP_AP_ROLE_MAX] of 2</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="acase">wifi6_roles255</arg><arg name="san">plain</arg><notes /><results><result value="FAILED"><verdict>handle_wifi6_cap_tlv stored 255 Wi-Fi 6 roles in roles[MAP_AP_ROLE_MAX] of 2</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="acase">basic_ch255</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="acase">basic_ch255</arg><arg name="san">plain</arg><notes /></iter>
+          </test>
+          <test name="client_cap" type="script">
+            <objective>Send one Client Capability Report with a frame body at and past EM_MAX_FRAME_BODY_LEN, a failed result, or a TLV missing or too short, and check what reaches the data model</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ccase">valid</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">valid</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">result_fail</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">result_fail</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">body_max</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">body_max</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">body_over</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">body_over</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">cap_empty</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">cap_empty</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">info_short</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">info_short</arg><arg name="san">plain</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">no_cap</arg><arg name="san">asan</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ccase">no_cap</arg><arg name="san">plain</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="sap" type="package">
+        <objective>sap</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="fragment_interleave" type="script">
+            <objective>Send large SDUs from 3 or 6 peers at the same time, with the ASan (slow reader) and the plain controller</objective>
+            <notes />
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="daemon">vuln</arg><arg name="san">asan</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /><results><result value="FAILED"><verdict>the controller ended in std::terminate: Fragment out of order</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="daemon">vuln</arg><arg name="san">asan</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /><results><result value="FAILED"><verdict>the controller ended in std::terminate: Fragment out of order</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="daemon">vuln</arg><arg name="san">plain</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: no SAP fragments interleaved</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">vuln</arg><arg name="daemon">vuln</arg><arg name="san">plain</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: no SAP fragments interleaved</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="daemon">fixed</arg><arg name="san">asan</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="daemon">fixed</arg><arg name="san">asan</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="daemon">fixed</arg><arg name="san">plain</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="daemon">fixed</arg><arg name="san">plain</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">vuln</arg><arg name="san">asan</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">vuln</arg><arg name="san">asan</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="FAILED"><arg name="ctrl">fixed</arg><arg name="daemon">vuln</arg><arg name="san">plain</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: no SAP fragments interleaved</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="ctrl">fixed</arg><arg name="daemon">vuln</arg><arg name="san">plain</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /><results><result value="FAILED"><verdict>trace.target-not-reached: no SAP fragments interleaved</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">fixed</arg><arg name="san">asan</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">fixed</arg><arg name="san">asan</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">fixed</arg><arg name="san">plain</arg><arg name="peers">3</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">fixed</arg><arg name="san">plain</arg><arg name="peers">6</arg><arg name="sap_frags">6</arg><arg name="rounds">20</arg><arg name="gap_us">100</arg><notes /></iter>
+          </test>
+          <test name="single_large_sdu" type="script">
+            <objective>Send large SDUs from one peer, one at a time</objective>
+            <notes />
+            <iter result="PASSED"><arg name="ctrl">vuln</arg><arg name="daemon">vuln</arg><arg name="sap_frags">6</arg><arg name="rounds">5</arg><notes /></iter>
+            <iter result="PASSED"><arg name="ctrl">fixed</arg><arg name="daemon">vuln</arg><arg name="sap_frags">6</arg><arg name="rounds">5</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="ieee1905" type="package">
+        <objective>ieee1905</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="malformed" type="script">
+            <objective>Send one broken 1905 frame or fragment chain and check that the daemon, the controller and the peer's onboarding survive it</objective>
+            <notes />
+            <iter result="PASSED"><arg name="bcase">trunc_hdr</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">trunc_hdr</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">tlv_past_end</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">tlv_past_end</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">tlv_hdr_cut</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">tlv_hdr_cut</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">no_eom</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">no_eom</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">version</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">version</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">unknown_type</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">unknown_type</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_gap</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_gap</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_dup</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_dup</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_no_last</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_no_last</arg><arg name="daemon">fixed</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_last_first</arg><arg name="daemon">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="bcase">frag_last_first</arg><arg name="daemon">fixed</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+      <test name="fuzz" type="package">
+        <objective>fuzz</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="cmdu_mutate" type="script">
+            <objective>Send seeded mutants of one valid CMDU in batches and check that the controller survives them</objective>
+            <notes />
+            <iter result="PASSED"><arg name="target">search</arg><arg name="ctrl">fixed</arg><arg name="seed">1</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">search</arg><arg name="ctrl">fixed</arg><arg name="seed">2</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">search</arg><arg name="ctrl">fixed</arg><arg name="seed">3</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">m1</arg><arg name="ctrl">fixed</arg><arg name="seed">1</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">m1</arg><arg name="ctrl">fixed</arg><arg name="seed">2</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">m1</arg><arg name="ctrl">fixed</arg><arg name="seed">3</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">topo_resp</arg><arg name="ctrl">fixed</arg><arg name="seed">1</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">topo_resp</arg><arg name="ctrl">fixed</arg><arg name="seed">2</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">topo_resp</arg><arg name="ctrl">fixed</arg><arg name="seed">3</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="FAILED"><arg name="target">ap_cap</arg><arg name="ctrl">fixed</arg><arg name="seed">1</arg><arg name="count">300</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in em_capability_t::handle_ap_radio_basic_cap on a mutant of the ap_cap</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="target">ap_cap</arg><arg name="ctrl">fixed</arg><arg name="seed">2</arg><arg name="count">300</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in em_capability_t::handle_ap_radio_basic_cap on a mutant of the ap_cap</verdict></result></results></iter>
+            <iter result="FAILED"><arg name="target">ap_cap</arg><arg name="ctrl">fixed</arg><arg name="seed">3</arg><arg name="count">300</arg><notes /><results><result value="FAILED"><verdict>AddressSanitizer heap-buffer-overflow in em_t::handle_wifi6_cap_tlv on a mutant of the ap_cap</verdict></result></results></iter>
+            <iter result="PASSED"><arg name="target">opch</arg><arg name="ctrl">fixed</arg><arg name="seed">1</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">opch</arg><arg name="ctrl">fixed</arg><arg name="seed">2</arg><arg name="count">300</arg><notes /></iter>
+            <iter result="PASSED"><arg name="target">opch</arg><arg name="ctrl">fixed</arg><arg name="seed">3</arg><arg name="count">300</arg><notes /></iter>
+          </test>
+        </iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>

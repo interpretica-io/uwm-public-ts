@@ -1,0 +1,63 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>AL SAP between ieee1905 and the controller</description>
+    <!-- @page uwm-sap AL SAP between ieee1905 and the controller
+          @objective Large CMDUs from hosts on the LAN become SDUs that
+          ieee1905 passes to the controller in SAP fragments. The tests
+          send them from several peers at the same time and one at a time,
+          with the upstream and the fixed builds of both sides.
+          @par Requirements: REQ-SAP-1, REQ-SAP-2, REQ-SAP-3, REQ-AV-1;
+          findings F-1
+    -->
+    <author mailto="maxim.menshikov@interpretica.io" />
+    <session track_conf="silent">
+        <run name="fragment_interleave">
+            <script name="fragment_interleave">
+                <objective>Send large SDUs from 3 or 6 peers at the same time, with the ASan (slow reader) and the plain controller. @par Requirements: REQ-SAP-1, REQ-SAP-2, REQ-AV-1; F-1 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="daemon">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="san">
+                <value>asan</value>
+                <value>plain</value>
+            </arg>
+            <arg name="peers">
+                <value>3</value>
+                <value>6</value>
+            </arg>
+            <arg name="sap_frags">
+                <value>6</value>
+            </arg>
+            <arg name="rounds">
+                <value>20</value>
+            </arg>
+            <arg name="gap_us">
+                <value>100</value>
+            </arg>
+        </run>
+        <run name="single_large_sdu">
+            <script name="single_large_sdu">
+                <objective>Send large SDUs from one peer, one at a time. @par Requirements: REQ-SAP-3, REQ-AV-1 @md</objective>
+            </script>
+            <arg name="ctrl">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="daemon">
+                <value>vuln</value>
+            </arg>
+            <arg name="sap_frags">
+                <value>6</value>
+            </arg>
+            <arg name="rounds">
+                <value>5</value>
+            </arg>
+        </run>
+    </session>
+</package>
